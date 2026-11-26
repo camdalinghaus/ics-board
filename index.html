@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ICS board</title>
+<style>
+:root{
+  --ink:#22222C; --bg:#FCFBF7; --white:#fff; --n700:#3E4A46; --n600:#5A6763; --n500:#78847F; --n300:#C2CAC6; --n200:#DFE4E2; --n100:#F0F2F1;
+  --spruce:#285D4D; --spruce-800:#1F493C; --spruce-100:#E4F1ED; --red:#8f191e; --hair:rgba(34,34,44,.14);
+  --font:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 var(--font);color:var(--ink);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+.draft{background:var(--ink);color:#fff;font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-align:center;padding:3px 8px;flex:none}
+.bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--hair);background:var(--white);flex:none;flex-wrap:wrap}
+.bar .brand{font-weight:700;font-size:16px;margin-right:4px}
+.bar input.title{flex:1;min-width:180px;max-width:420px;border:1px solid transparent;border-radius:6px;padding:5px 8px;font-weight:600;background:var(--n100)}
+.bar input.title:focus{outline:none;border-color:var(--spruce);background:#fff}
+.sp{flex:1}
+.btn{border:1px solid var(--n300);border-radius:6px;padding:5px 10px;font-weight:600;font-size:13px;background:var(--white);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--n100)}
+.btn:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid rgba(40,93,77,.4);outline-offset:1px}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#000}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{padding:3px 8px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;border:1px solid var(--n300);color:var(--n600);white-space:nowrap}
+.pill.alert{background:var(--red);border-color:var(--red);color:#fff}
+.main{flex:1;display:flex;min-height:0}
+.trays{display:flex;flex:none}
+.tray{width:244px;flex:none;border-right:1px solid var(--hair);overflow-y:auto;padding:0 10px 30px}
+.tray.pos-panel{background:var(--white)}
+.tray.ppl-panel{background:var(--n100);border-right:2px solid var(--n300)}
+.phead{position:sticky;top:0;z-index:2;margin:0 -10px 8px;padding:9px 10px 8px;display:flex;align-items:flex-start;gap:6px;border-bottom:1px solid var(--hair);background:inherit}
+.phead b{font-size:14px;display:block}
+.phead span{font-size:11.5px;color:var(--n600);display:block;line-height:1.3}
+.phead button{margin-left:auto;border:1px solid var(--n300);background:var(--white);border-radius:5px;cursor:pointer;font-weight:700;padding:1px 7px}
+.tray.shut{width:38px;padding:0;overflow:hidden;cursor:pointer}
+.tray.shut .phead{flex-direction:column;align-items:center;border:0;margin:0;padding:8px 0}
+.tray.shut .phead button{margin:0 0 8px}
+.tray.shut .phead b{writing-mode:vertical-rl;font-size:13px}
+.tray.shut .phead span,.tray.shut .pbody{display:none}
+.tray h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--n600);margin:14px 0 6px}
+.tray h2:first-child{margin-top:2px}
+.tabs{display:flex;gap:2px}
+.tabs button{flex:1;border:0;border-radius:5px 5px 0 0;padding:6px 0 5px;font-weight:700;font-size:12px;cursor:pointer;background:var(--n200);color:var(--n700);border-bottom:4px solid var(--c)}
+.tabs button.on{background:var(--c);color:var(--k)}
+.poslist{background:var(--n100);border:1px solid var(--hair);border-top:0;border-radius:0 0 6px 6px;padding:7px}
+.pos{display:flex;align-items:center;gap:6px;border:1.5px dashed var(--n500);border-left:6px solid var(--c);border-radius:4px;padding:5px 7px;margin-bottom:5px;background:var(--white);font-weight:600;font-size:12.5px;cursor:grab;touch-action:none;user-select:none}
+.pos small{display:block;font-weight:400;color:var(--n600);font-size:11px}
+.pos.off{opacity:.5;cursor:not-allowed}
+.hint{font-size:11.5px;color:var(--n600);margin:6px 2px 0}
+details{background:var(--white);border:1px solid var(--hair);border-radius:6px;margin-bottom:6px}
+summary{cursor:pointer;padding:6px 8px;font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:7px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▸";margin-left:auto;color:var(--n600)}
+details[open] summary::after{content:"▾"}
+.sw{width:12px;height:12px;border-radius:2px;background:var(--c);flex:none}
+.pieces{padding:2px 7px 7px;display:flex;flex-direction:column;gap:4px}
+.piece{border:1px solid var(--hair);border-left:6px solid var(--c);background:var(--t);border-radius:4px;padding:4px 7px;font-weight:700;font-size:12px;cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;gap:6px}
+.piece small{font-weight:400;color:var(--n700);font-size:11px}
+.piece.partner{background:#fff;border:1.6px solid var(--c);border-left-width:6px}
+.piece.custom{background:#fff;border:1.5px dashed var(--c);border-left:6px solid var(--c)}
+.piece .x{margin-left:auto;border:0;background:none;cursor:pointer;color:var(--n600);font-weight:700;padding:0 2px}
+.boardwrap{flex:1;min-width:0;overflow:auto;background:
+  radial-gradient(circle,rgba(34,34,44,.10) 1px,transparent 1.2px) 0 0/22px 22px, var(--bg);position:relative}
+#board{display:block;margin:0 auto}
+.boardwrap{cursor:grab}
+.boardwrap.panning{cursor:grabbing;user-select:none}
+.boardwrap.panning *{cursor:grabbing!important}
+.zoom{position:absolute;right:16px;bottom:14px;display:flex;gap:4px;background:var(--white);border:1px solid var(--hair);border-radius:8px;padding:4px;box-shadow:0 4px 14px rgba(34,34,44,.12);z-index:3}
+.rel{position:relative;flex:1;min-width:0;display:flex}
+
+/* svg interaction */
+svg text{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;user-select:none}
+.node .ui{opacity:0;cursor:pointer;transition:opacity .12s}
+.node:hover .ui,.node.sel .ui,.chip:hover .ui{opacity:1}
+@media (hover:none){.node .ui{opacity:.85}}
+.ghost{cursor:pointer}
+.ghost:hover rect{fill:#E4F1ED;stroke:#285D4D}
+.chip{cursor:grab;touch-action:none}
+.dragpos .node:not(.can){opacity:.38}
+.node.can .frame{stroke:#285D4D;stroke-width:3;stroke-dasharray:7 4}
+.node.over .frame{stroke:#285D4D;stroke-width:4;stroke-dasharray:none}
+.node.over .body{fill:#E4F1ED}
+.dragfloat{position:fixed;z-index:50;pointer-events:none;background:#fff;border:1px solid var(--n500);border-left:6px solid var(--c,#285D4D);border-radius:4px;padding:4px 8px;font-weight:700;font-size:12px;box-shadow:0 6px 18px rgba(34,34,44,.25);transform:translate(10px,10px);max-width:240px}
+.dragfloat.bad{opacity:.55}
+.dragfloat.del{border-color:var(--red);border-left-color:var(--red);color:var(--red)}
+
+.pos .i{margin-left:auto;flex:none;width:20px;height:20px;border-radius:50%;border:1.3px solid var(--n600);background:var(--white);color:var(--n700);font:italic 700 12px Georgia,serif;cursor:pointer;padding:0;line-height:1}
+.pos .i:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pos.off{opacity:1}.pos.off>span{opacity:.5}
+.infocard{position:absolute;top:12px;right:16px;width:320px;max-width:calc(100% - 32px);max-height:calc(100% - 80px);overflow:auto;background:var(--white);border:1px solid var(--n300);border-top:8px solid var(--c);border-radius:8px;box-shadow:0 10px 30px rgba(34,34,44,.2);padding:12px 14px 14px;z-index:4;font-size:13.5px}
+.infocard .sec{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--n600)}
+.infocard h3{margin:2px 28px 8px 0;font-size:17px;line-height:1.25}
+.infocard p{margin:0 0 10px}
+.infocard dl{margin:0 0 8px;font-size:12.5px}
+.infocard dt{font-weight:700;margin-top:6px}
+.infocard dd{margin:0;color:var(--n700)}
+.infocard .src{font-size:11.5px;color:var(--n600);border-top:1px solid var(--hair);padding-top:8px;margin:0}
+.infocard .close{position:absolute;top:8px;right:8px;border:0;background:none;font-size:20px;line-height:1;cursor:pointer;color:var(--n600);padding:2px 6px}
+
+/* overlays */
+.menu{position:fixed;z-index:40;background:#fff;border:1px solid var(--n300);border-radius:8px;box-shadow:0 10px 30px rgba(34,34,44,.22);padding:6px;min-width:230px;max-height:70vh;overflow:auto}
+.menu h3{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--n600);margin:4px 6px 4px}
+.menu button{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:none;padding:6px 8px;border-radius:5px;cursor:pointer;font-weight:600;font-size:13px}
+.menu button:hover{background:var(--n100)}
+.overlay{position:fixed;inset:0;background:rgba(34,34,44,.45);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.dialog{background:#fff;border-radius:12px;padding:22px;max-width:860px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:92vh;overflow:auto}
+.dialog h1{font-size:22px;margin:0 0 4px}
+.dialog p{margin:4px 0 12px;color:var(--n700)}
+.sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sizes button{border:1.5px solid var(--n300);border-radius:10px;background:#fff;padding:14px;text-align:left;cursor:pointer}
+.sizes button:hover{border-color:var(--spruce);background:var(--spruce-100)}
+.sizes b{display:block;font-size:17px;margin-bottom:4px}
+.sizes span{color:var(--n700);font-size:13px}
+.dialog.small{max-width:420px}
+.dialog input[type=text]{width:100%;border:1.5px solid var(--n300);border-radius:6px;padding:8px 10px;margin:6px 0 14px}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-weight:600;z-index:80;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+@media (max-width:900px){.tray{width:200px}.sizes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="draft">Draft · working scenario tool · not a position on where any Nation or agency sits</div>
+<div class="bar">
+  <span class="brand">ICS board</span>
+  <input class="title" id="title" aria-label="Scenario title" placeholder="Scenario title">
+  <span class="pill" id="span">Span of control OK</span>
+  <span class="sp"></span>
+  <button class="btn" id="bSize">Size…</button>
+  <button class="btn" id="bUndo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="btn" id="bClear">Clear people</button>
+  <button class="btn" id="bTrim" title="Remove every position that has nobody in it. A position with nobody in it stays if someone is placed below it.">Trim unfilled</button>
+  <button class="btn" id="bAdd" aria-pressed="true">Add spaces: on</button>
+  <button class="btn" id="bSave">Save file</button>
+  <button class="btn" id="bLoad">Open file</button>
+  <button class="btn" id="bLink">Copy link</button>
+  <button class="btn pri" id="bExport">Export image</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<div class="main">
+  <div class="trays" id="tray"><aside class="tray pos-panel" id="pPos" aria-label="ICS positions"></aside><aside class="tray ppl-panel" id="pPpl" aria-label="People"></aside></div>
+  <div class="rel">
+    <div class="boardwrap" id="wrap"><svg id="board" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="zoom"><button class="btn sm" id="zOut" aria-label="Zoom out">−</button><button class="btn sm" id="zFit">Fit</button><button class="btn sm" id="zIn" aria-label="Zoom in">+</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   ICS board. Single static page, no dependencies, no server.
+
+   STRUCTURE SOURCE: ICS Canada, "Incident Command System Operational
+   Description" (21 Feb 2012). Position titles and what may sit under
+   what follow that document (Table 1; Figures 5, 11, 13; Parts 2 to 5).
+
+   UNCONFIRMED, change here if corrected:
+   - SECTION COLOURS. The Operational Description does not define colours.
+     These follow the vest convention sold in Canada as "ICS Canada
+     recommended" (Command green, Command Staff red, Operations orange,
+     Planning blue, Logistics yellow, Finance/Admin grey). Not verified
+     against an ICS Canada document.
+   - SIZE PRESETS. Small / Expanded / Full are a working proposal, not
+     from a source.
+   - SPAN LIMIT 7 is the project's chosen alert threshold. The ICS Canada
+     document recommends 1:5.
+   - NATION AND PARTNER COLOURS are generic and belong to no one. See README.
+   ===================================================================== */
+
+const SPAN_LIMIT = 7;
+
+const SEC = {
+  command:{name:'Command',               c:'#2E7D32', k:'#FFFFFF'},
+  staff:  {name:'Command Staff',         c:'#C62828', k:'#FFFFFF'},
+  ops:    {name:'Operations',            c:'#F28C28', k:'#22222C'},
+  plan:   {name:'Planning',              c:'#1565C0', k:'#FFFFFF'},
+  log:    {name:'Logistics',             c:'#F6C915', k:'#22222C'},
+  fin:    {name:'Finance/Administration',c:'#6B7280', k:'#FFFFFF'}
+};
+
+/* t: title. s: section (inherited from parent when absent). kids: what may
+   be added directly beneath. max: how many per parent. uniq: one per chart.
+   row: a branch-level element, laid out side by side under its parent. */
+const T = {
+  ic:     {t:'Incident Commander / Unified Command', short:'Incident Commander', s:'command',
+           kids:['dep','info','safety','liaison','osc','psc','lsc','fsc','tf','st','sr']},
+  dep:    {t:'Deputy', deputy:true, max:2},
+  info:   {t:'Information Officer', s:'staff', max:1, kids:['asst']},
+  safety: {t:'Safety Officer',      s:'staff', max:1, kids:['asst']},
+  liaison:{t:'Liaison Officer',     s:'staff', max:1, kids:['asst']},
+  asst:   {t:'Assistant', assistant:true},
+
+  osc:    {t:'Operations Section Chief', s:'ops', max:1, kids:['dep','stam','branch','airops','div','grp','tf','st','sr']},
+  stam:   {t:'Staging Area Manager', s:'ops'},
+  branch: {t:'Branch Director', s:'ops', row:true, kids:['dep','div','grp','tf','st','sr']},
+  div:    {t:'Division Supervisor', s:'ops', kids:['tf','st','sr']},
+  grp:    {t:'Group Supervisor', s:'ops', kids:['tf','st','sr']},
+  tf:     {t:'Task Force Leader', s:'ops'},
+  st:     {t:'Strike Team Leader', s:'ops'},
+  sr:     {t:'Single Resource Boss', s:'ops'},
+  airops: {t:'Air Operations Branch Director', s:'ops', max:1, row:true, kids:['asg','atg']},
+  asg:    {t:'Air Support Group Supervisor', s:'ops', max:1, kids:['helibase','helispot','fwbase']},
+  atg:    {t:'Air Tactical Group Supervisor', s:'ops', max:1, kids:['helico','fwco']},
+  helibase:{t:'Helibase Manager', s:'ops'},
+  helispot:{t:'Helispot Manager', s:'ops'},
+  fwbase: {t:'Fixed Wing Base Manager', s:'ops'},
+  helico: {t:'Helicopter Coordinator', s:'ops', max:1},
+  fwco:   {t:'Fixed Wing Coordinator', s:'ops', max:1},
+
+  psc:    {t:'Planning Section Chief', s:'plan', max:1, kids:['dep','resu','situ','docu','demob','envu','tech']},
+  resu:   {t:'Resources Unit Leader', s:'plan', max:1},
+  situ:   {t:'Situation Unit Leader', s:'plan', max:1},
+  docu:   {t:'Documentation Unit Leader', s:'plan', max:1},
+  demob:  {t:'Demobilization Unit Leader', s:'plan', max:1},
+  envu:   {t:'Environmental Unit Leader', s:'plan', max:1},
+  tech:   {t:'Technical Specialist', s:'plan'},
+
+  lsc:    {t:'Logistics Section Chief', s:'log', max:1, kids:['dep','svc','sup','comm','med','food','supply','fac','ground']},
+  svc:    {t:'Service Branch Director', s:'log', max:1, row:true, kids:['comm','med','food']},
+  sup:    {t:'Support Branch Director', s:'log', max:1, row:true, kids:['supply','fac','ground']},
+  comm:   {t:'Communications Unit Leader', s:'log', uniq:true},
+  med:    {t:'Medical Unit Leader', s:'log', uniq:true},
+  food:   {t:'Food Unit Leader', s:'log', uniq:true},
+  supply: {t:'Supply Unit Leader', s:'log', uniq:true},
+  fac:    {t:'Facilities Unit Leader', s:'log', uniq:true},
+  ground: {t:'Ground Support Unit Leader', s:'log', uniq:true},
+
+  fsc:    {t:'Finance/Administration Section Chief', s:'fin', max:1, kids:['dep','time','proc','comp','cost']},
+  time:   {t:'Time Unit Leader', s:'fin', max:1},
+  proc:   {t:'Procurement Unit Leader', s:'fin', max:1},
+  comp:   {t:'Compensation/Claims Unit Leader', s:'fin', max:1},
+  cost:   {t:'Cost Unit Leader', s:'fin', max:1}
+};
+const STAFF = ['info','safety','liaison'];
+/* What each position does. Summarized from the ICS Canada Operational
+   Description (2012), read 2026-11-25. Where that document names a position
+   without describing it, the text says so instead of filling the gap. */
+const SRC_NOTE = 'Summarized from the ICS Canada Operational Description (2012).';
+const INFO = {
+  "ic": "Has overall authority and responsibility for the incident. Sets the incident objectives, approves the Incident Action Plan, and approves the ordering and release of resources. Under Unified Command, agencies with jurisdictional authority or functional responsibility direct the incident jointly through one set of objectives and a single Incident Action Plan. Each keeps its own authority, responsibility and accountability.",
+  "dep": "Fully qualified to take over the position it supports. Carries out specific tasks, provides relief (for example by taking the next operational period), or represents an assisting agency. Deputies can be assigned to the Incident Commander, Section Chiefs and Branch Directors.",
+  "info": "Deals with the public, the media and other agencies that need information about the incident. Assembles accurate information on the cause, size, current situation and resources committed, and monitors public information, including rumour control. One per incident, even under Unified Command. Incident Command approves every release of information.",
+  "safety": "Monitors operations and advises Incident Command on operational safety, including the health and safety of responders. Develops the Incident Safety Plan. Has emergency authority to stop or prevent unsafe acts. One per incident, even under Unified Command.",
+  "liaison": "Incident Command's point of contact for representatives of other government departments and agencies, NGOs and the private sector that have no jurisdiction or legal authority in the incident. Assisting and cooperating organizations coordinate through this officer.",
+  "asst": "A subordinate to a Command Staff officer, with technical capability, qualifications and responsibility below the primary position. May be assigned from another department or agency, and may bring a special skill set.",
+  "osc": "Directly manages all tactical activities and implements the Incident Action Plan. Designated for each operational period, and directly involved in developing the plan for the next one.",
+  "stam": "Runs a Staging Area: a temporary location for resources that are available but not yet assigned. Checks in incoming resources, dispatches them at the Operations Section Chief's request, and asks Logistics for support for the resources waiting there.",
+  "branch": "Leads a Branch, the level between the Operations Section Chief and the Divisions and Groups. Branches are set up when Divisions and Groups exceed the Chief's span of control. They can be geographic, functional, or by jurisdiction. The document's multijurisdictional example shows a First Nations Branch alongside municipal, provincial and federal branches.",
+  "div": "Leads a Division, responsible for operations within a defined geographic area. \"Division\" always means a geographic assignment. Division and Group Supervisors have the same level of authority.",
+  "grp": "Leads a Group: resources assembled to perform one function, such as rescue or evacuation, not tied to one geographic area. \"Group\" always means a functional assignment. Group and Division Supervisors have the same level of authority.",
+  "tf": "Leads a Task Force: any combination of resources put together for a specific mission, with common communications. Can be ad hoc or planned.",
+  "st": "Leads a Strike Team: a set number of resources of the same kind and type, with common communications.",
+  "sr": "Leads a single resource: an individual, a piece of equipment with its crew, or a crew or team with an identified supervisor. Typical of the initial response, when single resources report directly to the Incident Commander.",
+  "airops": "Established by the Operations Section Chief when air operations are complex enough to need their own management, or when helicopters and other aircraft are used for both tactical and logistical work. Ensures aviation resources are used safely and efficiently.",
+  "asg": "Leads the Air Support Group, which establishes and operates bases for helicopters, keeps liaison with fixed-wing bases away from the incident, and does all timekeeping for aviation resources assigned to the incident.",
+  "atg": "Coordinates all airborne activity, with the help of a Helicopter Coordinator and a Fixed Wing Coordinator. Should be designated whenever helicopters and fixed-wing aircraft operate in the incident airspace at the same time.",
+  "helibase": "Shown on the ICS Canada air operations chart under the Air Support Group, which establishes and operates the helicopter bases. The document does not describe this position on its own.",
+  "helispot": "Shown on the ICS Canada air operations chart under the Air Support Group. The document does not describe this position on its own.",
+  "fwbase": "Shown on the ICS Canada air operations chart under the Air Support Group, which keeps liaison with fixed-wing bases. The document does not describe this position on its own.",
+  "helico": "Assists the Air Tactical Group Supervisor in coordinating airborne activity. The document names this position but does not describe it further.",
+  "fwco": "Assists the Air Tactical Group Supervisor in coordinating airborne activity. The document names this position but does not describe it further.",
+  "psc": "Oversees all gathering and analysis of information about incident operations and assigned resources, conducts Planning Meetings, and prepares the Incident Action Plan for each operational period. Normally comes from the jurisdiction with primary responsibility for the incident.",
+  "resu": "Makes sure all assigned personnel and resources have checked in. Tracks the current location and status of every resource and keeps the master list of resources committed to the incident.",
+  "situ": "Collects and organizes situation information, prepares situation summaries and maps, and develops projections and forecasts for use in the Incident Action Plan.",
+  "docu": "Keeps accurate and complete incident files, including a record of the major steps taken to resolve the incident. Compiles and publishes the Incident Action Plan and stores the files for legal, analytical and historical purposes.",
+  "demob": "Develops the Incident Demobilization Plan, with instructions for all personnel and resources that will need demobilizing, and distributes it once approved. Should start work early in the incident.",
+  "envu": "An example in the ICS Canada document, not one of the four primary Planning units. Manages environmental data across agencies: monitoring, sampling, analysis and assessment. Prepares environmental data for the Situation Unit. Its specialists might cover response technologies, weather, resources at risk, cleanup assessment and disposal.",
+  "tech": "Someone with special skills, activated only when needed, usually doing the same work they do in their everyday job. No specific incident qualifications are required. The document says specialists can serve anywhere in the organization, including the Command Staff. On this board the position sits under Planning; rename it to say where the specialist is working.",
+  "lsc": "Provides all support needs for the incident: ordering resources, facilities, transportation, supplies, equipment maintenance and fuel, food service, communications, and medical services for incident personnel.",
+  "svc": "Leads the Service Branch of Logistics, which holds the Communications, Medical and Food Units on the ICS Canada chart. Logistics is divided into branches when the incident is very large. The document shows the branch but does not describe the Director's duties.",
+  "sup": "Leads the Support Branch of Logistics, which holds the Supply, Facilities and Ground Support Units on the ICS Canada chart. Logistics is divided into branches when the incident is very large. The document shows the branch but does not describe the Director's duties.",
+  "comm": "Develops the Communications Plan (ICS 205), installs and tests communications equipment, runs the incident communications centre, and distributes, recovers and repairs equipment. Should attend all Planning Meetings.",
+  "med": "Provides medical services to incident personnel, not the public. Develops the Incident Medical Plan and the procedures for a major medical emergency, arranges transport for injured personnel, and coordinates rest and rehabilitation of responders.",
+  "food": "Works out food and water needs for responders, then plans, orders, cooks and serves food across the whole incident, including remote locations. Manages food safety.",
+  "supply": "Orders, receives, stores, inventories and distributes all incident resources and supplies. Responsible for all ordering from outside the incident, including personnel. Stores and services tools and portable equipment.",
+  "fac": "Sets up, maintains and takes down the facilities used for the incident: the Incident Command Post, Incident Base and Camps, with areas for food, sleeping, sanitation and staging. Provides facility maintenance and security.",
+  "ground": "Maintains, repairs and fuels vehicles and mobile ground equipment, records equipment use time, provides ground transportation, and develops the incident Traffic Plan.",
+  "fsc": "Provides financial and administrative services when the incident needs them. Tracks the accrued cost and reports it to Incident Command, so the need for more funds can be forecast, and monitors spending against the applicable rules. Should come from the agency with the greatest need for this support.",
+  "time": "Ensures personnel time is recorded daily under each agency's policies, and that Logistics records equipment use time.",
+  "proc": "Administers all financial matters for vendor contracts. Identifies sources for equipment, prepares and signs equipment rental agreements, and processes rental and supply contracts.",
+  "comp": "Handles injury compensation and claims. Ensures workers' compensation forms are completed, keeps files on injuries and illnesses, and investigates and logs claims involving property.",
+  "cost": "Provides cost analysis for the incident. Identifies the equipment and personnel that must be paid for, records all cost data, prepares cost estimates, and keeps accurate actual costs for all assigned resources."
+};
+const TABS = [
+  {k:'command', name:'Command', sec:'command', types:['dep','info','safety','liaison','asst']},
+  {k:'ops',  name:'Ops',  sec:'ops',  types:['osc','stam','branch','div','grp','tf','st','sr','airops','asg','atg','helibase','helispot','fwbase','helico','fwco']},
+  {k:'plan', name:'Plan', sec:'plan', types:['psc','resu','situ','docu','demob','envu','tech']},
+  {k:'log',  name:'Log',  sec:'log',  types:['lsc','svc','sup','comm','med','food','supply','fac','ground']},
+  {k:'fin',  name:'Fin',  sec:'fin',  types:['fsc','time','proc','comp','cost']}
+];
+
+/* Member Nations in big house order. Names copied from
+   llm-context/nanwakolas/names-and-orthography.md, do not retype. */
+const NATIONS = [
+  {k:'mam', name:'Mamalilikulla First Nation', c:'#8A5A2B', t:'#F3E9DD'},
+  {k:'tlo', name:'Tlowitsis Nation',           c:'#6B3FA0', t:'#ECE4F5'},
+  {k:'wwm', name:'Wei Wai Kum First Nation',   c:'#0E8FA3', t:'#DDF1F4'},
+  {k:'wwk', name:'We Wai Kai Nation',          c:'#B8327D', t:'#F8E1EE'},
+  {k:'kom', name:'K\'ómoks First Nation',      c:'#3949AB', t:'#E3E6F5'}
+];
+const ROLES = [
+  {k:'gm', name:'Guardian Manager'},
+  {k:'g',  name:'Guardians'},
+  {k:'cc', name:'Chief and council'},
+  {k:'ec', name:'Nation emergency coordinator'}
+];
+const PARTNERS = [
+  {k:'ccg',  name:'Canadian Coast Guard',                    sub:'Federal',               c:'#B71C1C'},
+  {k:'tc',   name:'Transport Canada',                        sub:'Federal',               c:'#1565C0'},
+  {k:'dfo',  name:'Fisheries and Oceans Canada',             sub:'Federal',               c:'#00838F'},
+  {k:'eccc', name:'Environment and Climate Change Canada',   sub:'Federal',               c:'#2E7D32'},
+  {k:'bc',   name:'Province of BC',                          sub:'Provincial',            c:'#A67C00'},
+  {k:'wcmrc',name:'Western Canada Marine Response Corporation', sub:'Response organization', c:'#E65100'},
+  {k:'rp',   name:'Responsible Party',                       sub:'',                      c:'#37474F'}
+];
+const CUSTOM_C = '#757575';
+
+const PRESETS = {
+  small:   {name:'Small incident', desc:'Incident Commander only, with resources reporting directly. The first hours of a local response.',
+            tree:['ic',['tf'],['sr']]},
+  expanded:{name:'Expanded', desc:'Command Staff and all four Section Chiefs, with a few Operations and Planning elements.',
+            tree:['ic',['info'],['safety'],['liaison'],
+                  ['osc',['stam'],['grp',['tf'],['sr']],['div',['tf']]],
+                  ['psc',['situ'],['resu']],['lsc'],['fsc']]},
+  full:    {name:'Full', desc:'Every position in the ICS Canada structure: branches, air operations and all units. Remove what the incident does not need.',
+            tree:['ic',['info'],['safety'],['liaison'],
+                  ['osc',['stam'],
+                     ['branch',['div',['tf'],['st']],['grp',['tf'],['sr']]],
+                     ['branch',['div',['tf']],['grp',['tf']]],
+                     ['airops',['asg',['helibase'],['helispot'],['fwbase']],['atg',['helico'],['fwco']]]],
+                  ['psc',['resu'],['situ'],['docu'],['demob'],['tech']],
+                  ['lsc',['svc',['comm'],['med'],['food']],['sup',['supply'],['fac'],['ground']]],
+                  ['fsc',['time'],['proc'],['comp'],['cost']]]}
+};
+
+/* ---------------- state ---------------- */
+let uidN = 0;
+const uid = () => 'n' + Date.now().toString(36) + (uidN++).toString(36);
+const build = a => ({id:uid(), type:a[0], label:'', chips:[], kids:a.slice(1).map(build)});
+let S = null;            // {title, root, custom:[{id,label}]}
+let showAdd = true, zoom = 1, userZoomed = false, tab = 'ops';
+let undo = [];
+const shut = {pos:false, ppl:false}; // which left-hand list is folded away
+const KEY = 'ics-board-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Layout writes working fields (_p, _bw, X, Y ...) onto nodes; never serialize those. */
+function strip(){ return JSON.stringify(S,(k,v)=>k[0]==='_'||k==='X'||k==='Y'?undefined:v); }
+function commit(mut){
+  undo.push(strip()); if (undo.length > 60) undo.shift();
+  mut(); persist(); render();
+}
+function persist(){ try{ localStorage.setItem(KEY, strip()); }catch(e){} }
+function valid(o){ return o && o.root && o.root.type === 'ic' && Array.isArray(o.root.kids); }
+function clean(n){ // drop anything a hand-edited or old file carries that the structure does not know
+  n.id = n.id || uid(); n.label = n.label || ''; n.chips = (n.chips||[]).filter(pieceOf);
+  n.kids = (n.kids||[]).filter(k => T[k.type]); n.kids.forEach(clean);
+}
+
+/* ---------------- pieces ---------------- */
+function pieceOf(id){
+  const p = String(id).split(':');
+  if (p[0]==='n'){ const n=NATIONS.find(x=>x.k===p[1]), r=ROLES.find(x=>x.k===p[2]); return n&&r ? {id,kind:'nation',l1:r.name,l2:n.name,c:n.c,t:n.t,ord:NATIONS.indexOf(n),legend:n.name} : null; }
+  if (p[0]==='p'){ const a=PARTNERS.find(x=>x.k===p[1]); return a ? {id,kind:'partner',l1:a.name,l2:a.sub,c:a.c,t:'#FFFFFF',ord:10+PARTNERS.indexOf(a),legend:a.name} : null; }
+  if (p[0]==='c' && S){ const c=S.custom.find(x=>x.id===id); return c ? {id,kind:'custom',l1:c.label,l2:'',c:CUSTOM_C,t:'#FFFFFF',ord:100,legend:c.label} : null; }
+  return null;
+}
+
+/* ---------------- tree helpers ---------------- */
+function walk(n, f, p){ f(n, p||null); n.kids.forEach(k => walk(k, f, n)); }
+function find(id){ let r=null; walk(S.root,(n,p)=>{ if(n.id===id) r={n,p}; }); return r; }
+function secOf(n){ let x=n; while(x){ if(T[x.type].s) return T[x.type].s; x=x._p; } return 'command'; }
+function titleOf(n){
+  const d=T[n.type];
+  if (d.deputy)    return 'Deputy ' + (n._p ? (T[n._p.type].short || T[n._p.type].t) : '');
+  if (d.assistant) return 'Assistant ' + (n._p ? T[n._p.type].t : '');
+  return d.t;
+}
+function countType(type){ let c=0; walk(S.root,n=>{ if(n.type===type) c++; }); return c; }
+function canAdd(parent, type){
+  const pd=T[parent.type], d=T[type];
+  if (!pd.kids || !pd.kids.includes(type)) return false;
+  if (d.max && parent.kids.filter(k=>k.type===type).length >= d.max) return false;
+  if (d.uniq && countType(type) > 0) return false;
+  return true;
+}
+const addable = n => (T[n.type].kids||[]).filter(t => canAdd(n,t));
+/* Span of control: everyone reporting directly, deputies excluded
+   (a deputy shares the position rather than reporting into it). */
+const spanOf = n => n.kids.filter(k => !T[k.type].deputy).length;
+function orderKids(parent){ const o=T[parent.type].kids||[]; parent.kids.sort((a,b)=>o.indexOf(a.type)-o.indexOf(b.type)); }
+function addNode(parentId, type){
+  const f=find(parentId); if(!f || !canAdd(f.n,type)) return toast('That position cannot go there.');
+  commit(()=>{ const p=find(parentId).n; p.kids.push(build([type])); orderKids(p); });
+}
+
+/* ---------------- text measuring ---------------- */
+const FB = '700 12px "Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+const FS = '400 11px "Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+const FSB= '700 11px "Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+const FC = '700 11.5px "Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+const ctx = document.createElement('canvas').getContext('2d');
+function tw(s,font){ ctx.font=font; return ctx.measureText(s).width; }
+function wrap(s,font,maxW,maxLines){
+  const words=String(s).split(/\s+/), lines=[]; let cur='';
+  for(const w of words){ const t=cur?cur+' '+w:w; if(tw(t,font)<=maxW || !cur) cur=t; else { lines.push(cur); cur=w; } }
+  if(cur) lines.push(cur);
+  if(maxLines && lines.length>maxLines){ lines.length=maxLines; lines[maxLines-1]+='…'; }
+  return lines;
+}
+function textEl(s,x,y,font,fill,maxW,extra){
+  const [,wt,sz]=font.match(/^(\d+) ([\d.]+)px/);
+  const fit = maxW && tw(s,font)>maxW ? ` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"` : '';
+  return `<text x="${x}" y="${y}" font-size="${sz}" font-weight="${wt}" fill="${fill}"${fit}${extra||''}>${esc(s)}</text>`;
+}
+
+/* ---------------- layout ---------------- */
+const BW=206, ICW=310, IND=30, VG=14, HG=24, ROWGAP=36, SIDE=44, GW=92, GH=24, PAD=28;
+function chipGeom(id,w){
+  const p=pieceOf(id); const l1=wrap(p.l1,FC,w-20,2);
+  return {p, l1, h: 9 + l1.length*14 + (p.l2?13:0)};
+}
+function prep(n,parent,ghosts){
+  n._p=parent; n._bw = n.type==='ic'?ICW:BW;
+  const title=titleOf(n), w=n._bw-16;
+  n._l1 = wrap(n.label||title, FB, w, 3);
+  n._l2 = n.label ? wrap(title, FS, w, 2) : [];
+  n._hh = 6 + n._l1.length*15 + n._l2.length*13 + 5;
+  n._chips = n.chips.map(id=>chipGeom(id, n._bw-12));
+  n._body = n._chips.length ? 6 + n._chips.reduce((a,c)=>a+c.h+4,0) + 2 : 24;
+  n._span = spanOf(n); n._alert = n._span > SPAN_LIMIT;
+  n._bh = n._hh + n._body + (n._alert?20:0);
+  n._ghost = ghosts && addable(n).length>0;
+  n.kids.forEach(k=>prep(k,n,ghosts));
+}
+function mkItems(list,n){
+  const items=list.map(k=>({k,w:k._w,h:k._h,bx:k._bx,ax:k._bx+k._bw/2,att:Math.min(k._hh/2,16)}));
+  if(n._ghost) items.push({ghost:true,w:GW,h:GH,bx:0,ax:GW/2,att:GH/2});
+  return items;
+}
+function lay(n){
+  n.kids.forEach(lay);
+  const items=mkItems(n.kids,n);
+  n._row = n.kids.some(k=>T[k.type].row);
+  n._items=items;
+  if(!items.length){ n._w=n._bw; n._h=n._bh; n._bx=0; return; }
+  if(n._row){
+    let x=0; items.forEach(it=>{ it.x=x; it.y=n._bh+ROWGAP; x+=it.w+HG; });
+    const a0=items[0].x+items[0].ax, a1=items[items.length-1].x+items[items.length-1].ax;
+    let bx=(a0+a1)/2-n._bw/2, shift=0; if(bx<0){ shift=-bx; bx=0; }
+    items.forEach(it=>it.x+=shift);
+    n._bx=bx; n._w=Math.max(bx+n._bw, x-HG+shift); n._h=n._bh+ROWGAP+Math.max(...items.map(i=>i.h));
+  } else {
+    let y=n._bh+VG; items.forEach(it=>{ it.x=IND; it.y=y; y+=it.h+VG; });
+    n._bx=0; n._w=Math.max(n._bw, IND+Math.max(...items.map(i=>i.w))); n._h=y-VG;
+  }
+}
+/* Returns {boxes, ghosts, lines, W, H}. Lines are orthogonal and computed
+   from the same numbers as the boxes, so they always meet their boxes. */
+function layout(ghosts){
+  const r=S.root; prep(r,null,ghosts); r.kids.forEach(lay);
+  const out={boxes:[],ghosts:[],lines:[]};
+  const L=(d,ghost)=>out.lines.push({d,ghost});
+  function place(n,X,Y){ // X,Y = top-left of n's subtree
+    n.X=X+n._bx; n.Y=Y; out.boxes.push(n);
+    if(!n._items.length) return;
+    if(n._row){
+      const cx=n.X+n._bw/2, by=n.Y+n._bh+ROWGAP/2;
+      L(`M${cx} ${n.Y+n._bh}V${by}`);
+      n._items.forEach(it=>{ const ax=X+it.x+it.ax, top=Y+it.y; L(`M${cx} ${by}H${ax}V${top}`, it.ghost); child(it,X,Y,n); });
+    } else {
+      const tx=n.X+14;
+      n._items.forEach(it=>{ const ya=Y+it.y+it.att; L(`M${tx} ${n.Y+n._bh}V${ya}H${X+it.x+it.bx}`, it.ghost); child(it,X,Y,n); });
+    }
+  }
+  function child(it,X,Y,n){ if(it.ghost) out.ghosts.push({x:X+it.x,y:Y+it.y,pid:n.id}); else place(it.k,X+it.x,Y+it.y); }
+
+  // Root: deputies to the left of the trunk, Command Staff to the right, everything else on the bus below.
+  const right=STAFF.map(t=>r.kids.find(k=>k.type===t)).filter(Boolean);
+  const left=r.kids.filter(k=>T[k.type].deputy);
+  const main=mkItems(r.kids.filter(k=>!STAFF.includes(k.type)&&!T[k.type].deputy), r);
+  let x=0; main.forEach(it=>{ it.x=x; x+=it.w+HG; });
+  const tx = main.length ? (main[0].x+main[0].ax + main[main.length-1].x+main[main.length-1].ax)/2 : 0;
+  r.X=tx-ICW/2; r.Y=0; out.boxes.push(r);
+  let yR=r._bh+18, yL=r._bh+18, lastStub=r._bh;
+  right.forEach(k=>{ const ya=yR+Math.min(k._hh/2,16); L(`M${tx} ${ya}H${tx+SIDE}`); place(k,tx+SIDE,yR); yR+=k._h+VG; lastStub=Math.max(lastStub,ya); });
+  left.forEach(k=>{ const ya=yL+Math.min(k._hh/2,16); L(`M${tx} ${ya}H${tx-SIDE}`); place(k,tx-SIDE-k._w,yL); yL+=k._h+VG; lastStub=Math.max(lastStub,ya); });
+  const sideBottom=Math.max(r._bh, right.length?yR-VG:0, left.length?yL-VG:0);
+  if(main.length){
+    const busY=sideBottom+26, rowY=busY+22;
+    L(`M${tx} ${r._bh}V${busY}`);
+    main.forEach(it=>{ const ax=it.x+it.ax; L(`M${tx} ${busY}H${ax}V${rowY}`, it.ghost);
+      if(it.ghost) out.ghosts.push({x:it.x,y:rowY,pid:r.id}); else place(it.k,it.x,rowY); });
+  } else if(lastStub>r._bh) L(`M${tx} ${r._bh}V${lastStub}`);
+
+  let x0=Infinity,x1=-Infinity,y1=0;
+  out.boxes.forEach(n=>{ x0=Math.min(x0,n.X); x1=Math.max(x1,n.X+n._bw); y1=Math.max(y1,n.Y+n._bh); });
+  out.ghosts.forEach(g=>{ x0=Math.min(x0,g.x); x1=Math.max(x1,g.x+GW); y1=Math.max(y1,g.y+GH); });
+  out.dx=PAD-x0; out.dy=PAD; out.W=Math.ceil(x1-x0+PAD*2); out.H=Math.ceil(y1+PAD*2);
+  return out;
+}
+
+/* ---------------- drawing ---------------- */
+function drawChart(lo, ex){ // ex = export: no controls, no add spaces, no drop hints
+  let s=`<g transform="translate(${lo.dx} ${lo.dy})">`;
+  lo.lines.forEach(l=>{ if(l.ghost){ if(!ex) s+=`<path d="${l.d}" fill="none" stroke="#9BA5A1" stroke-width="1.3" stroke-dasharray="4 4"/>`; }
+                        else s+=`<path d="${l.d}" fill="none" stroke="#3E4A46" stroke-width="1.8" stroke-linejoin="miter"/>`; });
+  if(!ex) lo.ghosts.forEach(g=>{
+    s+=`<g class="ghost" data-act="add" data-pid="${g.pid}" role="button" tabindex="0" aria-label="Add a position here"><rect x="${g.x}" y="${g.y}" width="${GW}" height="${GH}" rx="4" fill="#FFFFFF" fill-opacity=".75" stroke="#9BA5A1" stroke-width="1.3" stroke-dasharray="4 4"/>`
+      + `<text x="${g.x+GW/2}" y="${g.y+16}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5A6763">+ add position</text></g>`;
+  });
+  lo.boxes.forEach(n=>{
+    const sec=SEC[secOf(n)], x=n.X, y=n.Y, w=n._bw;
+    s+=`<g class="node" data-nid="${n.id}">`;
+    s+=`<rect class="body" x="${x}" y="${y}" width="${w}" height="${n._bh}" fill="#FFFFFF"/>`;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${n._hh}" fill="${sec.c}"/>`;
+    let ty=y+6+11;
+    n._l1.forEach(l=>{ s+=textEl(l,x+8,ty,FB,sec.k,w-16); ty+=15; });
+    ty-=1; n._l2.forEach(l=>{ s+=textEl(l,x+8,ty,FS,sec.k,w-16); ty+=13; });
+    let cy=y+n._hh+6;
+    if(!n._chips.length && !ex) s+=`<text x="${x+w/2}" y="${y+n._hh+16}" text-anchor="middle" font-size="10.5" font-style="italic" fill="#9BA5A1">drop people here</text>`;
+    n._chips.forEach((c,i)=>{
+      const p=c.p, cx=x+6, cw=w-12, dash=p.kind==='custom'?' stroke-dasharray="4 3"':'';
+      const stroke=p.kind==='nation'?'#C2CAC6':p.c, sw=p.kind==='nation'?1:1.6;
+      s+=`<g class="chip" data-drag="chip" data-node="${n.id}" data-idx="${i}" data-label="${esc(p.l1)}" data-c="${p.c}">`;
+      s+=`<rect x="${cx}" y="${cy}" width="${cw}" height="${c.h}" rx="3" fill="${p.t}" stroke="${stroke}" stroke-width="${sw}"${dash}/>`;
+      s+=`<rect x="${cx}" y="${cy}" width="6" height="${c.h}" fill="${p.c}"/>`;
+      let ly=cy+15; c.l1.forEach(l=>{ s+=textEl(l,cx+12,ly,FC,'#22222C',cw-20); ly+=14; });
+      if(p.l2) s+=textEl(p.l2,cx+12,ly-1,FS,'#3E4A46',cw-20);
+      if(!ex) s+=`<g class="ui" data-act="rmchip" data-node="${n.id}" data-idx="${i}"><title>Remove</title><circle cx="${cx+cw-1}" cy="${cy+1}" r="8" fill="#22222C"/><text x="${cx+cw-1}" y="${cy+5}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">×</text></g>`;
+      s+=`</g>`; cy+=c.h+4;
+    });
+    if(n._alert){
+      const ay=y+n._bh-20;
+      s+=`<rect x="${x}" y="${ay}" width="${w}" height="20" fill="#8f191e"/>`;
+      s+=`<path d="M${x+8} ${ay+15}l6-11 6 11z" fill="#fff"/><text x="${x+14}" y="${ay+14}" text-anchor="middle" font-size="9" font-weight="700" fill="#8f191e">!</text>`;
+      s+=textEl(`${n._span} reporting. Span of control over ${SPAN_LIMIT}`, x+25, ay+14, FSB, '#fff', w-31);
+    }
+    s+=`<rect class="frame" x="${x}" y="${y}" width="${w}" height="${n._bh}" fill="none" stroke="${n._alert?'#8f191e':'#22222C'}" stroke-width="${n._alert?3:1.6}"/>`;
+    if(!ex){
+      s+=`<g class="ui" data-act="info" data-id="${n.id}"><title>What this position does</title><circle cx="${x+w-(n.type==='ic'?31:52)}" cy="${y}" r="9" fill="#fff" stroke="#22222C" stroke-width="1.2"/><text x="${x+w-(n.type==='ic'?31:52)}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="700" font-style="italic" font-family="Georgia,serif" fill="#22222C">i</text></g><g class="ui" data-act="ren" data-id="${n.id}"><title>Rename</title><circle cx="${x+w-(n.type==='ic'?10:31)}" cy="${y}" r="9" fill="#fff" stroke="#22222C" stroke-width="1.2"/><text x="${x+w-(n.type==='ic'?10:31)}" y="${y+4}" text-anchor="middle" font-size="10.5" fill="#22222C">✎</text></g>`;
+      if(n.type!=='ic') s+=`<g class="ui" data-act="rm" data-id="${n.id}"><title>Remove this position</title><circle cx="${x+w-10}" cy="${y}" r="9" fill="#22222C"/><text x="${x+w-10}" y="${y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#fff">×</text></g>`;
+    }
+    s+=`</g>`;
+  });
+  return s+'</g>';
+}
+
+function render(){
+  const lo=layout(showAdd), svg=$('board');
+  svg.setAttribute('viewBox',`0 0 ${lo.W} ${lo.H}`); svg.dataset.w=lo.W; svg.dataset.h=lo.H;
+  svg.innerHTML=drawChart(lo,false);
+  if(!userZoomed) zoom=Math.min(1,fitZoom());
+  applyZoom();
+  const alerts=lo.boxes.filter(n=>n._alert), pill=$('span');
+  pill.className='pill'+(alerts.length?' alert':'');
+  pill.textContent=alerts.length ? `▲ ${alerts.length} span of control alert${alerts.length>1?'s':''} (over ${SPAN_LIMIT})` : 'Span of control OK';
+  pill.title=alerts.map(n=>`${n.label||titleOf(n)}: ${n._span} reporting`).join('\n');
+  $('bUndo').disabled=!undo.length;
+  if($('title').value!==S.title) $('title').value=S.title||'';
+  renderTray();
+}
+function fitZoom(){ const w=$('wrap'), b=$('board'); return Math.min((w.clientWidth-8)/b.dataset.w, (w.clientHeight-8)/b.dataset.h); }
+function applyZoom(){ const b=$('board'); b.style.width=b.dataset.w*zoom+'px'; b.style.height=b.dataset.h*zoom+'px'; }
+
+/* ---------------- tray ---------------- */
+function renderTray(){
+  const elA=$('pPos'), el=$('pPpl'), open=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k)), first=!el.children.length, st=el.scrollTop, stA=elA.scrollTop;
+  const head=(k,t,sub)=>'<div class="phead"><div><b>'+t+'</b><span>'+sub+'</span></div><button data-shut="'+k+'" aria-expanded="'+!shut[k]+'" aria-label="'+(shut[k]?'Show ':'Hide ')+t+'">'+(shut[k]?'»':'«')+'</button></div><div class="pbody">';
+  const tb=TABS.find(t=>t.k===tab);
+  let h=head("pos","ICS positions","The structure. Boxes on the chart.")+`<div class="tabs" role="tablist">`;
+  TABS.forEach(t=>{ h+=`<button role="tab" aria-selected="${t.k===tab}" class="${t.k===tab?'on':''}" data-tab="${t.k}" style="--c:${SEC[t.sec].c};--k:${SEC[t.sec].k}">${t.name}</button>`; });
+  h+=`</div><div class="poslist">`;
+  tb.types.forEach(type=>{
+    const d=T[type], homes=[]; walk(S.root,n=>{ if(canAdd(n,type)) homes.push(n); });
+    const sec = d.s || (type==='asst'?'staff':'command');
+    const under = Object.keys(T).filter(k=>(T[k].kids||[]).includes(type)).map(k=>T[k].short||T[k].t);
+    const note = homes.length ? '' : (d.max||d.uniq) && countType(type)>0 && !d.deputy ? 'Already on the board' : 'Goes under: '+[...new Set(under)].slice(0,3).join(', ')+(under.length>3?'…':'');
+    h+=`<div class="pos${homes.length?'':' off'}" ${homes.length?`data-drag="pos" data-val="${type}" data-label="${esc(d.t)}" data-c="${SEC[sec].c}"`:''} style="--c:${SEC[sec].c}"><span>${esc(d.t)}${note?`<small>${esc(note)}</small>`:''}</span><button class="i" data-info="${type}" aria-label="What does the ${esc(d.t)} do?">i</button></div>`;
+  });
+  h+=`<p class="hint">Drag a position onto the chart. Only the boxes it can report to light up. Or use a dashed <b>+ add position</b> space on the chart.</p></div></div>`;
+  elA.innerHTML=h; elA.scrollTop=stA; elA.classList.toggle("shut",shut.pos);
+  h=head("ppl","People","Who fills the boxes. Roles, not names.");
+  NATIONS.forEach((n,i)=>{
+    if(i===0) h+=`<h2>Nation roles</h2>`;
+    h+=`<details data-k="${n.k}" ${first?(i===0?'open':''):(open.has(n.k)?'open':'')}><summary><i class="sw" style="--c:${n.c}"></i>${esc(n.name)}</summary><div class="pieces">`;
+    ROLES.forEach(r=>{ h+=`<div class="piece" data-drag="piece" data-val="n:${n.k}:${r.k}" data-label="${esc(r.name)}" data-c="${n.c}" style="--c:${n.c};--t:${n.t}">${esc(r.name)}</div>`; });
+    h+=`</div></details>`;
+  });
+  h+=`<h2>Partners</h2><details data-k="partners" ${first||open.has('partners')?'open':''}><summary>Agencies and organizations</summary><div class="pieces">`;
+  PARTNERS.forEach(p=>{ h+=`<div class="piece partner" data-drag="piece" data-val="p:${p.k}" data-label="${esc(p.name)}" data-c="${p.c}" style="--c:${p.c}"><span>${esc(p.name)}${p.sub?` <small>${esc(p.sub)}</small>`:''}</span></div>`; });
+  h+=`</div></details>`;
+  h+=`<details data-k="custom" ${first||open.has('custom')?'open':''}><summary>Custom pieces</summary><div class="pieces">`;
+  S.custom.forEach(c=>{ h+=`<div class="piece custom" data-drag="piece" data-val="${c.id}" data-label="${esc(c.label)}" data-c="${CUSTOM_C}" style="--c:${CUSTOM_C}"><span>${esc(c.label)}</span><button class="x" data-delcustom="${c.id}" aria-label="Delete ${esc(c.label)}">×</button></div>`; });
+  h+=`<button class="btn sm" id="bCustom">+ Custom piece</button></div></details>`;
+  h+=`<p class="hint">Roles only, no names of people. Drag a piece into any box. A piece can be used more than once. Drag it off the chart to remove it.</p></div>`;
+  el.innerHTML=h; el.scrollTop=st; el.classList.toggle("shut",shut.ppl);
+}
+$('tray').addEventListener('click',e=>{
+  const sh=e.target.closest('[data-shut]')||(e.target.closest('.tray.shut')||{querySelector(){}}).querySelector('[data-shut]');
+  if(sh){ shut[sh.dataset.shut]=!shut[sh.dataset.shut]; renderTray(); if(!userZoomed){ zoom=Math.min(1,fitZoom()); applyZoom(); } return; }
+  const inf=e.target.closest('[data-info]'); if(inf){ showInfo(inf.dataset.info); return; }
+  const t=e.target.closest('[data-tab]'); if(t){ tab=t.dataset.tab; renderTray(); return; }
+  const d=e.target.closest('[data-delcustom]');
+  if(d){ const id=d.dataset.delcustom; commit(()=>{ S.custom=S.custom.filter(c=>c.id!==id); walk(S.root,n=>{ n.chips=n.chips.filter(c=>c!==id); }); }); return; }
+  if(e.target.id==='bCustom') ask('New custom piece','A role or organization, not a person\'s name.','',v=>{ if(v) commit(()=>S.custom.push({id:'c:'+uid(),label:v})); });
+});
+
+/* ---------------- drag and drop (pointer events, works with touch) ---------------- */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  if(e.button>0 || e.target.closest('[data-act],[data-delcustom],[data-info]')) return;
+  const el=e.target.closest('[data-drag]'); if(!el) return;
+  drag={kind:el.dataset.drag,val:el.dataset.val,from:el.dataset.node,idx:+el.dataset.idx,label:el.dataset.label,c:el.dataset.c,x:e.clientX,y:e.clientY,on:false,target:null};
+  e.preventDefault();
+});
+document.addEventListener('pointermove',e=>{
+  if(!drag) return;
+  if(!drag.on){
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5) return;
+    drag.on=true; closeMenu();
+    drag.el=document.createElement('div'); drag.el.className='dragfloat'; drag.el.textContent=drag.label; drag.el.style.setProperty('--c',drag.c);
+    document.body.appendChild(drag.el);
+    if(drag.kind==='pos'){ $('board').classList.add('dragpos');
+      walk(S.root,n=>{ if(canAdd(n,drag.val)){ const g=document.querySelector(`[data-nid="${n.id}"]`); if(g) g.classList.add('can'); } }); }
+  }
+  drag.el.style.left=e.clientX+'px'; drag.el.style.top=e.clientY+'px';
+  const hit=document.elementFromPoint(e.clientX,e.clientY), g=hit&&hit.closest('[data-nid]');
+  let ok=null;
+  if(g){ const f=find(g.dataset.nid); if(f && (drag.kind!=='pos' || canAdd(f.n,drag.val))) ok=g; }
+  if(drag.target&&drag.target!==ok) drag.target.classList.remove('over');
+  if(ok) ok.classList.add('over');
+  drag.target=ok;
+  const overBoard=!!(hit&&hit.closest('#wrap'));
+  drag.el.classList.toggle('bad', !ok && drag.kind!=='chip');
+  drag.el.classList.toggle('del', !ok && drag.kind==='chip');
+  drag.el.textContent = (!ok && drag.kind==='chip') ? 'Remove: '+drag.label : drag.label;
+  drag.overBoard=overBoard;
+});
+function endDrag(doDrop){
+  if(!drag) return; const d=drag; drag=null;
+  if(d.el) d.el.remove();
+  $('board').classList.remove('dragpos');
+  document.querySelectorAll('.node.can,.node.over').forEach(n=>n.classList.remove('can','over'));
+  if(!d.on || !doDrop) return;
+  const tid=d.target&&d.target.dataset.nid;
+  if(d.kind==='pos'){ if(tid) addNode(tid,d.val); }
+  else if(d.kind==='piece'){ if(tid){ const f=find(tid); if(f.n.chips.includes(d.val)) toast('That piece is already in this box.'); else commit(()=>find(tid).n.chips.push(d.val)); } }
+  else if(d.kind==='chip'){
+    if(tid===d.from) return;
+    commit(()=>{ const src=find(d.from).n, id=src.chips[d.idx]; src.chips.splice(d.idx,1);
+      if(tid){ const dst=find(tid).n; if(!dst.chips.includes(id)) dst.chips.push(id); } });
+  }
+}
+document.addEventListener('pointerup',()=>endDrag(true));
+document.addEventListener('pointercancel',()=>endDrag(false));
+
+/* ---------------- move around the chart ----------------
+   Drag empty space or a box to pan (mouse and pen; touch already pans by
+   swiping). The wheel zooms in and out around the pointer. */
+let pan=null, panned=false;
+$('wrap').addEventListener('pointerdown',e=>{
+  if(e.button!==0 || e.pointerType==='touch' || e.target.closest('[data-drag],[data-act]')) return;
+  const w=$('wrap'); pan={x:e.clientX,y:e.clientY,l:w.scrollLeft,t:w.scrollTop,on:false}; panned=false;
+});
+document.addEventListener('pointermove',e=>{
+  if(!pan) return;
+  const dx=e.clientX-pan.x, dy=e.clientY-pan.y;
+  if(!pan.on){ if(Math.hypot(dx,dy)<4) return; pan.on=true; panned=true; $('wrap').classList.add('panning'); closeMenu(); }
+  const w=$('wrap'); w.scrollLeft=pan.l-dx; w.scrollTop=pan.t-dy;
+});
+function endPan(){ if(pan){ pan=null; $('wrap').classList.remove('panning'); } }
+document.addEventListener('pointerup',endPan);
+document.addEventListener('pointercancel',endPan);
+function zoomAt(z,cx,cy){ // keep the point under the pointer where it is
+  const w=$('wrap'), b=$('board'), r=w.getBoundingClientRect(), mx=cx-r.left, my=cy-r.top;
+  const px=(w.scrollLeft+mx-b.offsetLeft)/zoom, py=(w.scrollTop+my-b.offsetTop)/zoom;
+  userZoomed=true; zoom=Math.max(.15,Math.min(2.5,z)); applyZoom();
+  w.scrollLeft=px*zoom+b.offsetLeft-mx; w.scrollTop=py*zoom+b.offsetTop-my;
+}
+$('wrap').addEventListener('wheel',e=>{ e.preventDefault(); zoomAt(zoom*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY); },{passive:false});
+
+/* ---------------- chart clicks ---------------- */
+$('board').addEventListener('click',e=>{
+  if(panned){ panned=false; return; }
+  const a=e.target.closest('[data-act]');
+  document.querySelectorAll('.node.sel').forEach(n=>n.classList.remove('sel'));
+  if(!a){ const g=e.target.closest('[data-nid]'); if(g){ g.classList.add('sel'); const f=find(g.dataset.nid); if(f){ f.n._p=f.p; showInfo(f.n.type,f.n); } } else hideInfo(); return; }
+  const act=a.dataset.act;
+  if(act==='add') openAddMenu(a.dataset.pid,e.clientX,e.clientY);
+  else if(act==='info'){ const f=find(a.dataset.id); f.n._p=f.p; showInfo(f.n.type,f.n); }
+  else if(act==='rmchip') commit(()=>find(a.dataset.node).n.chips.splice(+a.dataset.idx,1));
+  else if(act==='rm'){
+    const f=find(a.dataset.id); let c=0; walk(f.n,()=>c++);
+    commit(()=>{ const p=find(a.dataset.id).p; p.kids=p.kids.filter(k=>k.id!==a.dataset.id); });
+    toast(c>1?`Removed ${c} positions. Undo brings them back.`:'Position removed. Undo brings it back.');
+  }
+  else if(act==='ren'){
+    const f=find(a.dataset.id); f.n._p=f.p;
+    ask('Name this position',`Shown above "${titleOf(f.n)}". For example a group, division or task force name. Leave empty for the standard title.`,f.n.label,v=>commit(()=>{ find(a.dataset.id).n.label=v; }));
+  }
+});
+$('board').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.dataset.act==='add'){ e.preventDefault(); const r=e.target.getBoundingClientRect(); openAddMenu(e.target.dataset.pid,r.left,r.bottom); } });
+
+function openAddMenu(pid,x,y){
+  closeMenu(); const f=find(pid); if(!f) return; f.n._p=f.p;
+  const m=document.createElement('div'); m.className='menu'; m.id='menu';
+  let h=`<h3>Add under ${esc(f.n.label||titleOf(f.n))}</h3>`;
+  addable(f.n).forEach(t=>{ const sec=T[t].s||secOf(f.n); const nm=T[t].deputy?'Deputy':T[t].assistant?'Assistant':T[t].t;
+    h+=`<button data-type="${t}"><i class="sw" style="--c:${SEC[sec].c}"></i>${esc(nm)}</button>`; });
+  m.innerHTML=h; document.body.appendChild(m);
+  const r=m.getBoundingClientRect();
+  m.style.left=Math.max(6,Math.min(x,innerWidth-r.width-8))+'px'; m.style.top=Math.max(6,Math.min(y,innerHeight-r.height-8))+'px';
+  m.addEventListener('click',e=>{ const b=e.target.closest('[data-type]'); if(b){ closeMenu(); addNode(pid,b.dataset.type); } });
+  const b=m.querySelector('button'); if(b) b.focus();
+}
+function closeMenu(){ const m=$('menu'); if(m) m.remove(); }
+document.addEventListener('pointerdown',e=>{ if(!e.target.closest('#menu,[data-act="add"]')) closeMenu(); },true);
+
+/* ---------------- position info card ---------------- */
+function showInfo(type,node){
+  hideInfo(); const d=T[type]; if(!d) return;
+  const sec=node?secOf(node):(d.s||(d.assistant?'staff':'command'));
+  const title=node?titleOf(node):d.t;
+  const up=[...new Set(Object.keys(T).filter(k=>(T[k].kids||[]).includes(type)).map(k=>T[k].short||T[k].t))];
+  const down=(d.kids||[]).map(k=>T[k].t);
+  const c=document.createElement('aside'); c.className='infocard'; c.id='info'; c.style.setProperty('--c',SEC[sec].c); c.setAttribute('aria-label','About this position');
+  c.innerHTML='<button class="close" aria-label="Close">×</button><div class="sec">'+esc(SEC[sec].name)+'</div><h3>'+esc(node&&node.label?node.label+' ('+title+')':title)+'</h3><p>'+esc(INFO[type]||'No description on file.')+'</p><dl>'
+    +(up.length?'<dt>Reports to</dt><dd>'+esc(up.join(', '))+'</dd>':'')
+    +(down.length?'<dt>Can have under it</dt><dd>'+esc(down.join(', '))+'</dd>':'')
+    +(node&&T[node.type].kids?'<dt>Reporting now</dt><dd>'+spanOf(node)+(spanOf(node)>SPAN_LIMIT?' (over '+SPAN_LIMIT+')':'')+'</dd>':'')
+    +'</dl><p class="src">'+SRC_NOTE+'</p>';
+  document.querySelector('.rel').appendChild(c);
+  c.querySelector('.close').onclick=hideInfo;
+}
+function hideInfo(){ const c=$('info'); if(c) c.remove(); }
+
+/* ---------------- dialogs ---------------- */
+function toast(msg){ document.querySelectorAll('.toast').forEach(t=>t.remove()); const t=document.createElement('div'); t.className='toast'; t.setAttribute('role','status'); t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3200); }
+function ask(title,help,val,cb){
+  const o=document.createElement('div'); o.className='overlay';
+  o.innerHTML=`<form class="dialog small"><h1 style="font-size:18px">${esc(title)}</h1><p>${esc(help)}</p><input type="text" maxlength="60" value="${esc(val||'')}"><div class="row"><button type="button" class="btn" data-x>Cancel</button><button class="btn pri">OK</button></div></form>`;
+  document.body.appendChild(o); const i=o.querySelector('input'); i.focus(); i.select();
+  const close=()=>o.remove();
+  o.querySelector('[data-x]').onclick=close;
+  o.addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+  o.querySelector('form').onsubmit=e=>{ e.preventDefault(); close(); cb(i.value.trim()); };
+}
+function chooser(canCancel){
+  const o=document.createElement('div'); o.className='overlay';
+  let h=`<div class="dialog"><h1>What size of incident?</h1><p>Pick a starting structure. Every box starts empty; nobody is placed. You can add and remove positions afterwards.${canCancel?' <b>This replaces the chart on screen.</b> Undo brings it back.':''}</p><div class="sizes">`;
+  Object.keys(PRESETS).forEach(k=>{ h+=`<button data-size="${k}"><b>${PRESETS[k].name}</b><span>${PRESETS[k].desc}</span></button>`; });
+  h+=`</div>${canCancel?'<div class="row" style="margin-top:14px"><button class="btn" data-x>Cancel</button></div>':''}</div>`;
+  o.innerHTML=h; document.body.appendChild(o);
+  o.addEventListener('click',e=>{
+    if(e.target.closest('[data-x]')) return o.remove();
+    const b=e.target.closest('[data-size]'); if(!b) return;
+    o.remove(); loadPreset(b.dataset.size);
+  });
+  o.querySelector('button').focus();
+}
+function loadPreset(k){
+  const fresh={title:S?S.title:'',custom:S?S.custom:[],root:build(PRESETS[k].tree)};
+  if(S) undo.push(strip());
+  S=fresh; userZoomed=false; persist(); render();
+}
+
+/* ---------------- toolbar ---------------- */
+$('title').addEventListener('input',e=>{ S.title=e.target.value; persist(); });
+$('bSize').onclick=()=>chooser(true);
+$('bUndo').onclick=doUndo;
+function doUndo(){ if(!undo.length) return; S=JSON.parse(undo.pop()); persist(); render(); }
+document.addEventListener('keydown',e=>{ if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.matches('input')){ e.preventDefault(); doUndo(); } if(e.key==='Escape'){ closeMenu(); endDrag(false); hideInfo(); } });
+$('bClear').onclick=()=>{ commit(()=>walk(S.root,n=>{ n.chips=[]; })); toast('Everyone taken off the chart. Undo brings them back.'); };
+/* Trim: drop every position nobody has been placed in. An empty position is
+   kept when someone is placed somewhere beneath it, so the reporting line to
+   that person stays intact. The Incident Commander box always stays. */
+$('bTrim').onclick=()=>{
+  let placed=0, before=0; walk(S.root,n=>{ placed+=n.chips.length; before++; });
+  if(!placed) return toast('Nobody is placed yet, so there is nothing to keep. Drag people in first.');
+  const prune=n=>{ n.kids=n.kids.filter(k=>{ prune(k); return k.chips.length||k.kids.length; }); };
+  let after=0, held=0;
+  commit(()=>{ prune(S.root); walk(S.root,n=>{ after++; if(!n.chips.length&&n!==S.root) held++; }); });
+  const gone=before-after;
+  toast(gone ? 'Removed '+gone+' unfilled position'+(gone>1?'s':'')+'.'+(held?' Kept '+held+' empty one'+(held>1?'s':'')+' with people below.':'')+' Undo brings them back.'
+             : 'Nothing to trim. Every empty position has people below it.');
+  if(!gone) undo.pop(), $('bUndo').disabled=!undo.length;
+};
+$('bAdd').onclick=()=>{ showAdd=!showAdd; $('bAdd').textContent='Add spaces: '+(showAdd?'on':'off'); $('bAdd').setAttribute('aria-pressed',showAdd); render(); };
+$('zIn').onclick=()=>zoomAt(zoom*1.25,...(()=>{ const r=$('wrap').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; })());
+$('zOut').onclick=()=>zoomAt(zoom/1.25,...(()=>{ const r=$('wrap').getBoundingClientRect(); return [r.left+r.width/2,r.top+r.height/2]; })());
+$('zFit').onclick=()=>{ userZoomed=true; zoom=fitZoom(); applyZoom(); };
+addEventListener('resize',()=>{ if(!userZoomed&&S){ zoom=Math.min(1,fitZoom()); applyZoom(); } });
+
+const slug=()=>((S.title||'ics-board').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'ics-board');
+function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
+$('bSave').onclick=()=>download(new Blob([strip()],{type:'application/json'}),slug()+'.json');
+$('bLoad').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  try{ const o=JSON.parse(await f.text()); if(!valid(o)) throw 0; adopt(o,true); toast('Scenario opened.'); }
+  catch(err){ toast('That file is not an ICS board scenario.'); }
+};
+function adopt(o,keepUndo){
+  if(S&&keepUndo) undo.push(strip());
+  S={title:o.title||'',custom:Array.isArray(o.custom)?o.custom.filter(c=>c&&c.id&&c.label):[],root:o.root};
+  clean(S.root); userZoomed=false; persist(); render();
+}
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+$('bLink').onclick=async()=>{
+  const url=location.href.split('#')[0].split('?')[0]+'#s='+b64e(strip());
+  try{ await navigator.clipboard.writeText(url); toast('Link copied. It opens this exact chart.'); }
+  catch(e){ location.hash='s='+b64e(strip()); toast('Link is now in the address bar. Copy it from there.'); }
+};
+
+/* ---------------- export ---------------- */
+function exportSVG(){
+  const lo=layout(false), chart=drawChart(lo,true);
+  const used=new Map(); walk(S.root,n=>n.chips.forEach(id=>{ const p=pieceOf(id); if(p) used.set(p.kind==='nation'?'n'+p.ord:p.id,p); }));
+  const pieces=[...used.values()].sort((a,b)=>a.ord-b.ord);
+  const W=Math.max(lo.W,900), HEAD=74, ox=(W-lo.W)/2;
+  const F12='400 12px "Segoe UI",system-ui,-apple-system,Arial,sans-serif', FL='700 10.5px "Segoe UI",system-ui,-apple-system,Arial,sans-serif';
+  let y=HEAD+lo.H+6, foot='';
+  const flow=(label,items)=>{ // a labelled row of swatches that wraps
+    foot+=textEl(label.toUpperCase(),PAD,y+10,FL,'#5A6763',0,' letter-spacing="1"'); y+=20; let x=PAD;
+    items.forEach(it=>{ const w=20+tw(it.name,F12)+18; if(x+w>W-PAD){ x=PAD; y+=20; }
+      foot+=`<rect x="${x}" y="${y-1}" width="13" height="13" fill="${it.c}"${it.outline?' fill-opacity=".0" stroke="'+it.c+'" stroke-width="2.4"':''}/>`+textEl(it.name,x+19,y+10,F12,'#22222C'); x+=w; });
+    y+=28;
+  };
+  flow('Sections',Object.values(SEC).map(s=>({name:s.name,c:s.c})));
+  if(pieces.length) flow('On this chart',pieces.map(p=>({name:p.legend,c:p.c,outline:p.kind!=='nation'})));
+  const alerts=lo.boxes.filter(n=>n._alert).length;
+  const notes=['Working scenario for discussion. Not a position on where any Nation or agency sits, and not a decision.',
+               'Structure and position titles after the ICS Canada Operational Description (2012).'+(alerts?` Red boxes: more than ${SPAN_LIMIT} reporting to one position.`:'')];
+  notes.forEach(t=>{ foot+=textEl(t,PAD,y+8,F12,'#3E4A46'); y+=17; });
+  const H=y+PAD-6;
+  const date=new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'});
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">`
+    +`<rect width="${W}" height="${H}" fill="#FFFFFF"/>`
+    +textEl(S.title||'ICS organization chart',PAD,38,'700 22px x','#22222C',W-PAD*2-90)
+    +textEl('ICS organization chart · '+date,PAD,58,'400 12.5px x','#5A6763')
+    +`<rect x="${W-PAD-64}" y="20" width="64" height="24" fill="#22222C"/><text x="${W-PAD-32}" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" letter-spacing="1.5">DRAFT</text>`
+    +`<rect x="${PAD}" y="${HEAD-4}" width="${W-PAD*2}" height="1.5" fill="#22222C"/>`
+    +`<g transform="translate(${ox} ${HEAD})">${chart}</g>`
+    +`<rect x="${PAD}" y="${HEAD+lo.H-4}" width="${W-PAD*2}" height="1" fill="#C2CAC6"/>`+foot+`</svg>`;
+  return {svg,W,H};
+}
+function exportPNG(){
+  const {svg,W,H}=exportSVG();
+  const scale=Math.min(2, 8000/Math.max(W,H));
+  const img=new Image(), url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+  img.onload=()=>{
+    const c=document.createElement('canvas'); c.width=Math.round(W*scale); c.height=Math.round(H*scale);
+    const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(img,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(b=>{ if(!b) return toast('Export failed. The chart may be too large for this browser.'); download(b,slug()+'.png'); toast('Image saved to your downloads.'); },'image/png');
+  };
+  img.onerror=()=>{ URL.revokeObjectURL(url); toast('Export failed in this browser.'); };
+  img.src=url;
+}
+$('bExport').onclick=exportPNG;
+
+/* ---------------- start ---------------- */
+(function init(){
+  const q=new URLSearchParams(location.search), m=location.hash.match(/^#s=(.+)$/);
+  if(m){ try{ const o=JSON.parse(b64d(m[1])); if(valid(o)){ adopt(o,false); history.replaceState(null,'',location.pathname+location.search); return; } }catch(e){} }
+  if(PRESETS[q.get('size')]){ S={title:'',custom:[],root:build(PRESETS[q.get('size')].tree)}; render(); if(q.get('export')==='preview'){ document.body.innerHTML=exportSVG().svg; document.body.style.overflow='auto'; document.body.style.display='block'; } return; }
+  try{ const o=JSON.parse(localStorage.getItem(KEY)); if(valid(o)){ adopt(o,false); return; } }catch(e){}
+  S={title:'',custom:[],root:build(PRESETS.small.tree)}; render(); chooser(false);
+})();
+</script>
+</body>
+</html>
